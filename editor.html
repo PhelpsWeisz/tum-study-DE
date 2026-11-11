@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Page editor · Gemälde und Entscheidungen</title>
+<style>
+  /* Editor for the landing page (index.html). It loads the file, shows every text as a
+     field, lets you reorder, hide, add or remove the blocks of the phone page, previews the
+     result live, and can publish straight back to GitHub with a token you paste in. The
+     token is sent only to api.github.com, never to this site. */
+  @font-face{font-family:"Lora"; font-style:normal; font-weight:400 700; font-display:swap; src:url("fonts/Lora-latin.woff2") format("woff2")}
+  :root{
+    color-scheme:light dark;
+    --bg:#F6F0E4; --card:#FFFCF6; --ink:#2A1F1B; --ink-2:#6B5A50; --line:#E4D7C3; --soft:#F3E8D6;
+    --burg:#6E1F1A; --burg-text:#6E1F1A; --gold:#B08A3E; --gold-text:#7A5C1C; --ok:#2F6B3A; --err:#8E1F1F;
+    --field:#FFFFFF;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1B1411; --card:#261D19; --ink:#F3EADB; --ink-2:#C2B2A0; --line:#3E302A; --soft:#2F2420;
+      --burg:#8A2A23; --burg-text:#F1AEA5; --gold:#C9A45C; --gold-text:#DABB76; --ok:#8FD19A; --err:#F1AEA5;
+      --field:#1F1714;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust:100%}
+  header{padding:18px 16px 10px; max-width:1240px; margin:0 auto}
+  header h1{font-family:"Lora", Georgia, serif; font-weight:600; font-size:24px; margin:0 0 2px; color:var(--burg-text)}
+  header p{margin:0; color:var(--ink-2)}
+  .layout{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; max-width:1240px; margin:0 auto; padding:0 16px 40px}
+  @media (max-width:900px){ .layout{grid-template-columns:minmax(0,1fr)} .preview-col{order:-1} .preview-col .panel{position:static} iframe{height:50vh; min-height:360px} }
+  .panel{background:var(--card); border:1px solid var(--gold); border-radius:6px; box-shadow:inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--gold); padding:18px 16px}
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px}
+  .btn{display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 18px; border-radius:999px; border:1.5px solid var(--burg-text); background:var(--card); color:var(--burg-text); font:inherit; font-weight:600; cursor:pointer; text-decoration:none}
+  .btn.primary{background:var(--burg); border-color:var(--burg); color:#fff}
+  .btn:disabled{opacity:.5; cursor:default}
+  .btn:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .btn.small{min-height:36px; padding:4px 12px; font-size:14px; font-weight:500}
+  .btn.on{background:var(--soft); box-shadow:inset 0 0 0 2px var(--gold)}
+  .ctl{display:inline-flex; align-items:center; justify-content:center; min-width:36px; min-height:36px; padding:0 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; font-size:14px; cursor:pointer}
+  .ctl:hover{border-color:var(--gold)} .ctl:disabled{opacity:.35; cursor:default}
+  .ctl:focus-visible{outline:2px solid var(--gold); outline-offset:1px}
+  .ctl.danger{color:var(--err)}
+  fieldset{border:1px solid var(--line); border-radius:12px; padding:10px 14px 14px; margin:0 0 14px; background:var(--soft); min-width:0}
+  fieldset.off{opacity:.6; border-style:dashed}
+  fieldset.off .bar::after{content:"hidden on the page"; font-size:12px; color:var(--err); margin-left:8px; font-weight:400}
+  legend{font-family:"Lora", Georgia, serif; font-weight:600; font-size:17px; color:var(--burg-text); padding:0 6px}
+  .bar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:-4px 0 4px}
+  .bar .spacer{flex:1}
+  .bar .what{font-size:13px; color:var(--ink-2)}
+  .f{display:block; margin:8px 0 0; min-width:0}
+  .f .lab{display:block; font-size:13px; color:var(--ink-2); margin:0 0 3px}
+  .f .lab b{color:var(--ink); font-weight:600}
+  .lang{display:inline-block; font-size:11px; font-weight:600; letter-spacing:.04em; padding:1px 6px; border-radius:999px; border:1px solid var(--gold); color:var(--gold-text); margin-right:6px; vertical-align:middle}
+  input[type=text], input[type=password], textarea{width:100%; font:inherit; font-size:15px; color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:8px; padding:9px 11px; min-height:44px}
+  textarea{resize:vertical}
+  input:focus, textarea:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold)}
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  @media (max-width:520px){ .pair{grid-template-columns:1fr} }
+  .item{border:1px solid var(--line); border-radius:10px; background:var(--card); padding:8px 10px 10px; margin:10px 0 0}
+  .item.off{opacity:.6; border-style:dashed}
+  .item .bar{margin:0}
+  .hint{font-size:13px; color:var(--ink-2); margin:6px 0 0}
+  .status{min-height:1.5em; margin:8px 0 0; font-size:14px}
+  .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+  .dirty{display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:9px 12px; border-radius:10px; font-size:14px; font-weight:600; border:1px solid var(--line); background:var(--soft); color:var(--ink-2)}
+  .dirty::before{content:""; width:10px; height:10px; border-radius:50%; background:var(--line); flex:none}
+  .dirty.clean{color:var(--ok); border-color:var(--ok)} .dirty.clean::before{background:var(--ok)}
+  .dirty.on{color:var(--err); border-color:var(--err); background:rgba(142,31,31,.06)} .dirty.on::before{background:var(--err)}
+  .dirty small{font-weight:400; color:var(--ink-2)}
+  .preview-col .panel{position:sticky; top:12px}
+  .preview-wrap{background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px; display:flex; justify-content:center; overflow:auto}
+  iframe{border:0; background:var(--bg); width:100%; height:72vh; min-height:520px; border-radius:6px; transition:width .2s}
+  iframe.phone{width:390px; max-width:100%}
+  details{margin:0 0 14px}
+  summary{cursor:pointer; font-weight:600; color:var(--burg-text)}
+  code{font:13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:var(--soft); padding:1px 5px; border-radius:4px}
+  a{color:var(--burg-text)}
+  ol{padding-left:20px; margin:6px 0}
+  .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .row input[type=password]{flex:1; min-width:200px}
+  label.chk{display:flex; gap:6px; align-items:center; font-size:14px; color:var(--ink-2)}
+  h2{font-family:"Lora", Georgia, serif; font-size:18px; font-weight:600; color:var(--gold-text); margin:18px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Page editor · Gemälde und Entscheidungen</h1>
+  <p>Change the texts, move or hide blocks, add or remove chips, check the preview, and publish. The design and the behaviour of the page stay the same.</p>
+</header>
+
+<div class="layout">
+  <div class="form-col">
+    <div class="panel">
+      <div class="dirty" id="dirty" aria-live="polite">Loading…</div>
+      <div class="toolbar">
+        <button type="button" class="btn primary" id="publish" disabled>Publish to GitHub</button>
+        <button type="button" class="btn" id="download" disabled>Download index.html</button>
+        <button type="button" class="btn" id="reload" title="Discard changes and load the current file again">Reload</button>
+      </div>
+      <div class="status" id="status" aria-live="polite">Loading the current page…</div>
+
+      <details id="tokbox">
+        <summary>GitHub token (needed only to publish)</summary>
+        <p class="hint">This page is a plain file: it has no server and cannot see or store what you type. The token goes from your browser straight to api.github.com over HTTPS, and nowhere else. Publishing commits <code>index.html</code> to <code>main</code>; GitHub Pages republishes in one to two minutes. To create a token once:</p>
+        <ol class="hint">
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a> (signed in as PhelpsWeisz).</li>
+          <li>Name it e.g. “tum-study editor”, choose an expiry, and under <b>Repository access</b> pick <b>Only select repositories → tum-study</b>.</li>
+          <li>Under <b>Permissions → Repository permissions</b> set <b>Contents: Read and write</b>. Nothing else. Generate and copy it.</li>
+        </ol>
+        <div class="row">
+          <input type="password" id="token" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+          <label class="chk"><input type="checkbox" id="remember"> keep for this browser tab</label>
+        </div>
+        <p class="hint">Without a token you can still edit, preview and download the file, then upload it on GitHub (“Add file → Upload files”).</p>
+      </details>
+
+      <h2>Phone page, in order</h2>
+      <p class="hint">Use ▲ ▼ to move a block, “Hide” to take it off the page (it stays here so you can bring it back). Chips can be added and removed; buttons can be hidden and reordered.</p>
+      <form id="blocks" autocomplete="off"></form>
+      <h2>Other texts</h2>
+      <form id="form" autocomplete="off"></form>
+    </div>
+  </div>
+
+  <div class="preview-col">
+    <div class="panel">
+      <div class="toolbar">
+        <strong style="margin-right:auto">Preview</strong>
+        <button type="button" class="btn small on" data-view="phone">Phone</button>
+        <button type="button" class="btn small" data-view="desk">Computer</button>
+        <button type="button" class="btn small" id="dark">Dark</button>
+      </div>
+      <div class="preview-wrap"><iframe id="preview" class="phone" title="Preview" sandbox="allow-scripts allow-same-origin"></iframe></div>
+      <p class="hint">Links in the preview do nothing. The Share button is shown here, but on real phones it appears only where the browser offers native sharing.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var OWNER = "PhelpsWeisz", REPO = "tum-study-DE", BRANCH = "main", FILE = "index.html";
+  var API = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + FILE;
+
+  /* ---- What the page is made of ----
+     Blocks are the direct children of <section id="phone"> marked data-block="key". Inside
+     them, texts are elements marked data-edit="key" that contain plain text only. The script
+     of the page looks up buttons and boxes by id, so those are never removed, only hidden
+     (class "is-hidden"); chips are plain markup and can be added and removed freely. */
+  var BLOCKS = {
+    emblem:   { title: "Emblem" },
+    title:    { title: "Title", fields: [["title", "Title", "de"]] },
+    subtitle: { title: "Line under the title", fields: [["subtitle", "Text", "en"]] },
+    tagline:  { title: "Subtitle", fields: [["tagline_de", "Subtitle", "de"], ["tagline_en", "Subtitle", "en"]] },
+    chips:    { title: "Chips", chips: true },
+    rule:     { title: "Gold divider" },
+    card:     { title: "Explanation card", fields: [["card_de_bold", "First sentence (bold)", "de"], ["card_de", "Rest of the text", "de"], ["card_en", "English text", "en"]] },
+    btns:     { title: "Buttons", buttons: true },
+    linkbox:  { title: "Link box (shows the link, and the “copied” message)" },
+    anyway:   { title: "Small print", fields: [["anyway", "“Continue on this device anyway” link", "de+en"]] }
+  };
+  var BUTTONS = [["b-share", "Share", "share_de", "share_en"], ["b-mail", "E-mail", "mail_de", "mail_en"], ["b-wa", "WhatsApp", "wa_de", "wa_en"], ["b-copy", "Copy link", "copy_de", "copy_en"]];
+  var GROUPS = [
+    { title: "Messages sent with the link", fields: [
+      ["js_subject", "E-mail subject", "de+en"], ["js_body", "First line of the e-mail and WhatsApp message (the link follows on the next line)", "de+en"],
+      ["js_share_title", "Title shown in the Share sheet", "de+en"],
+      ["js_copied", "Message after copying", "de+en"], ["js_selected", "Message when copying is not allowed", "de+en"] ] },
+    { title: "Screen a computer sees before it forwards", fields: [
+      ["desk_title", "Title", "de+en"], ["desk_opening_de", "Opening…", "de"], ["desk_opening_en", "Opening…", "en"], ["desk_fallback", "Fallback link", "de+en"] ] },
+    { title: "Other", fields: [ ["tab_title", "Browser tab title", "de+en"], ["noscript", "Text shown if JavaScript is off", "de+en"] ] }
+  ];
+  var JS = {
+    js_subject:     /(var subject = ")(.*?)(";)/,
+    js_body:        /(var body = ")(.*?)(\\n" \+ link;)/,
+    js_share_title: /(navigator\.share\(\{ title: ")(.*?)(",)/,
+    js_copied:      /(\.then\(function\(\)\{ say\(")(.*?)("\); \}, fallback\);)/,
+    js_selected:    /(function fallback\(\)\{ selectLink\(\); say\(")(.*?)("\); \})/
+  };
+
+  /* ---- State ---- */
+  var source = "", view = "phone", dark = false;
+  var fields = {};               // data-edit / js key -> text (chips excluded)
+  var order = [];                // block keys in page order
+  var hidden = {};               // block key -> true when hidden
+  var chips = [];                // [{de, en}]
+  var btnOrder = [], btnHidden = {}; // button ids
+  var structural = true;         // false if the phone section has content the editor does not understand
+  var blocksForm = document.getElementById("blocks"), form = document.getElementById("form"), status = document.getElementById("status");
+  var tokenInput = document.getElementById("token"), remember = document.getElementById("remember");
+
+  function say(t, cls){ status.textContent = t; status.className = "status " + (cls || ""); }
+  function escHtml(t){ return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function unescHtml(t){ return t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&"); }
+  function escJs(t){ return t.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]+/g, " "); }
+  function unescJs(t){ return t.replace(/\\"/g, '"').replace(/\\\\/g, "\\"); }
+  function htmlRe(key){ return new RegExp('(<(\\w+)\\b[^>]*\\bdata-edit="' + key + '"[^>]*>)([^<]*)(<\\/\\2>)'); }
+  function readField(key, src){
+    if (JS[key]) { var m = src.match(JS[key]); return m ? unescJs(m[2]) : null; }
+    var h = src.match(htmlRe(key)); return h ? unescHtml(h[3]) : null;
+  }
+  function writeField(key, value, src){
+    if (JS[key]) return src.replace(JS[key], function(_, a, b, c){ return a + escJs(value) + c; });
+    return src.replace(htmlRe(key), function(_, a, tag, b, c){ return a + escHtml(value) + c; });
+  }
+
+  /* The phone section and its blocks. parse() returns the pieces needed to rebuild it. */
+  function phoneSection(src){
+    var start = src.indexOf('<section id="phone" hidden>'); if (start < 0) return null;
+    var open = start + '<section id="phone" hidden>'.length;
+    var end = src.indexOf("</section>\n\n  <noscript>", open); if (end < 0) return null;
+    return { start: open, end: end, inner: src.slice(open, end) };
+  }
+  function splitBlocks(inner){
+    var re = /<(\w+)\b[^>]*\bdata-block="([a-z_]+)"[^>]*>[\s\S]*?<\/\1>/g, m, blocks = [], seps = [], last = 0;
+    while ((m = re.exec(inner))) { seps.push(inner.slice(last, m.index)); blocks.push({ key: m[2], html: m[0] }); last = m.index + m[0].length; }
+    seps.push(inner.slice(last));
+    var clean = seps.every(function(s){ return /^\s*$/.test(s); });
+    return { blocks: blocks, seps: seps, clean: clean };
+  }
+  function splitItems(blockHtml, itemRe){
+    // Items inside a block (chips <li>, buttons by id). Returns items and the surrounding text.
+    var m, items = [], seps = [], last = 0;
+    while ((m = itemRe.exec(blockHtml))) { seps.push(blockHtml.slice(last, m.index)); items.push(m); last = m.index + m[0].length; }
+    seps.push(blockHtml.slice(last));
+    return { items: items, seps: seps };
+  }
+  var CHIP_RE = /<li>[\s\S]*?<\/li>/g;
+  var BTN_RE = /<(button|a)\b[^>]*\bid="(b-[a-z]+)"[^>]*>[\s\S]*?<\/\1>/g;
+  function hasClass(openTag, cls){ var m = openTag.match(/\bclass="([^"]*)"/); return !!(m && m[1].split(/\s+/).indexOf(cls) >= 0); }
+  function setClass(html, cls, on){
+    // Adds or removes a class on the first (opening) tag of html.
+    return html.replace(/^<(\w+)([^>]*)>/, function(all, tag, attrs){
+      var m = attrs.match(/\bclass="([^"]*)"/), list = m ? m[1].split(/\s+/).filter(Boolean) : [];
+      var i = list.indexOf(cls); if (on && i < 0) list.push(cls); if (!on && i >= 0) list.splice(i, 1);
+      if (m) {
+        if (list.length) attrs = attrs.replace(/\bclass="[^"]*"/, 'class="' + list.join(" ") + '"');
+        else attrs = attrs.replace(/\s*\bclass="[^"]*"/, "");
+      } else if (list.length) attrs = ' class="' + list.join(" ") + '"' + attrs;
+      return "<" + tag + attrs + ">";
+    });
+  }
+  function readChips(blockHtml){
+    var out = [];
+    (blockHtml.match(CHIP_RE) || []).forEach(function(li){
+      var de = li.match(/<b[^>]*>([^<]*)<\/b>/), en = li.match(/<span[^>]*>([^<]*)<\/span>/);
+      out.push({ de: de ? unescHtml(de[1]) : "", en: en ? unescHtml(en[1]) : "" });
+    });
+    return out;
+  }
+  function chipHtml(c, i){
+    var de = c.de.trim(), en = c.en.trim(), n = i + 1;
+    if (!de && !en) return "";
+    if (!de) return '<li><span data-edit="chip' + n + '_en">' + escHtml(en) + '</span></li>';
+    return '<li><b data-edit="chip' + n + '_de">' + escHtml(de) + '</b>' + (en ? ' · <span data-edit="chip' + n + '_en">' + escHtml(en) + '</span>' : '') + '</li>';
+  }
+
+  /* Read the whole state from a file. */
+  function parse(src){
+    fields = {}; order = []; hidden = {}; chips = []; btnOrder = []; btnHidden = {};
+    var sec = phoneSection(src), sb = sec ? splitBlocks(sec.inner) : null;
+    structural = !!(sb && sb.clean && sb.blocks.length);
+    if (sb) sb.blocks.forEach(function(b){
+      order.push(b.key); hidden[b.key] = hasClass(b.html.match(/^<\w+[^>]*>/)[0], "is-hidden");
+      if (b.key === "chips") chips = readChips(b.html);
+      if (b.key === "btns") splitItems(b.html, new RegExp(BTN_RE.source, "g")).items.forEach(function(m){ btnOrder.push(m[2]); btnHidden[m[2]] = hasClass(m[0].match(/^<\w+[^>]*>/)[0], "is-hidden"); });
+    });
+    var keys = [];
+    Object.keys(BLOCKS).forEach(function(k){ (BLOCKS[k].fields || []).forEach(function(f){ keys.push(f[0]); }); });
+    BUTTONS.forEach(function(b){ keys.push(b[2], b[3]); });
+    GROUPS.forEach(function(g){ g.fields.forEach(function(f){ keys.push(f[0]); }); });
+    keys.forEach(function(k){ var v = readField(k, src); if (v !== null) fields[k] = v; });
+  }
+
+  /* Write the state into a file (the loaded one, or the newest copy from GitHub). */
+  function apply(src){
+    var out = src, sec = phoneSection(src), sb = sec ? splitBlocks(sec.inner) : null;
+    if (sb && sb.clean && sb.blocks.length) {
+      var byKey = {}; sb.blocks.forEach(function(b){ byKey[b.key] = b.html; });
+      var keys = order.filter(function(k){ return byKey[k]; });
+      sb.blocks.forEach(function(b){ if (keys.indexOf(b.key) < 0) keys.push(b.key); });
+      var inner = sb.seps[0];
+      keys.forEach(function(k, i){
+        var html = byKey[k];
+        if (k === "chips") {
+          var si = splitItems(html, new RegExp(CHIP_RE.source, "g"));
+          var lis = chips.map(chipHtml).filter(Boolean);
+          var pad = si.seps.length > 1 ? si.seps[1] : "\n      ";
+          html = lis.length ? si.seps[0] + lis.join(pad) + si.seps[si.seps.length - 1]
+                            : si.seps[0].replace(/\s+$/, "") + si.seps[si.seps.length - 1];
+          html = setClass(html, "is-hidden", !!hidden[k] || lis.length === 0);
+        } else if (k === "btns") {
+          var sj = splitItems(html, new RegExp(BTN_RE.source, "g")), byId = {};
+          sj.items.forEach(function(m){ byId[m[2]] = m[0]; });
+          var ids = btnOrder.filter(function(id){ return byId[id]; });
+          sj.items.forEach(function(m){ if (ids.indexOf(m[2]) < 0) ids.push(m[2]); });
+          html = sj.seps[0] + ids.map(function(id, j){ return setClass(byId[id], "is-hidden", !!btnHidden[id]) + sj.seps[j + 1]; }).join("");
+          html = setClass(html, "is-hidden", !!hidden[k]);
+        } else {
+          html = setClass(html, "is-hidden", !!hidden[k]);
+        }
+        inner += html + sb.seps[i + 1];
+      });
+      out = out.slice(0, sec.start) + inner + out.slice(sec.end);
+    }
+    Object.keys(fields).forEach(function(k){ out = writeField(k, fields[k], out); });
+    return out;
+  }
+
+  /* ---- Form ---- */
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function ctl(label, title, fn, disabled){ var b = el("button", "ctl", label); b.type = "button"; b.title = title; b.setAttribute("aria-label", title); b.disabled = !!disabled; b.addEventListener("click", fn); return b; }
+  function addField(parent, key, label, lang){
+    if (!(key in fields)) return;
+    var lab = el("label", "f"), span = el("span", "lab");
+    lang.split("+").forEach(function(l){ span.appendChild(el("span", "lang", l.toUpperCase())); });
+    span.appendChild(el("b", "", label)); lab.appendChild(span);
+    var inp = document.createElement(fields[key].length > 60 ? "textarea" : "input");
+    if (inp.tagName === "INPUT") inp.type = "text"; else inp.rows = 2;
+    inp.value = fields[key]; inp.dataset.key = key;
+    inp.addEventListener("input", function(){ fields[key] = inp.value; schedule(); });
+    lab.appendChild(inp); parent.appendChild(lab);
+  }
+  function move(arr, i, d){ var j = i + d; if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+
+  function buildBlocks(){
+    blocksForm.innerHTML = "";
+    if (!structural) { blocksForm.appendChild(el("p", "hint", "This version of the page has no block markers, so only the texts can be edited.")); }
+    order.forEach(function(key, i){
+      var def = BLOCKS[key] || { title: key }, fs = el("fieldset", hidden[key] ? "off" : ""), lg = el("legend", "", def.title); fs.appendChild(lg);
+      var bar = el("div", "bar");
+      bar.appendChild(ctl("▲", "Move up", function(){ move(order, i, -1); buildBlocks(); render(); }, !structural || i === 0));
+      bar.appendChild(ctl("▼", "Move down", function(){ move(order, i, 1); buildBlocks(); render(); }, !structural || i === order.length - 1));
+      bar.appendChild(ctl(hidden[key] ? "Show" : "Hide", hidden[key] ? "Show this block on the page" : "Hide this block from the page", function(){ hidden[key] = !hidden[key]; buildBlocks(); render(); }, !structural));
+      bar.appendChild(el("span", "spacer"));
+      fs.appendChild(bar);
+      (def.fields || []).forEach(function(f){ addField(fs, f[0], f[1], f[2]); });
+      if (def.chips) buildChips(fs);
+      if (def.buttons) buildButtons(fs);
+      blocksForm.appendChild(fs);
+    });
+  }
+  function buildChips(fs){
+    var list = el("div"); fs.appendChild(list);
+    chips.forEach(function(c, i){
+      var it = el("div", "item"), bar = el("div", "bar");
+      bar.appendChild(el("span", "what", "Chip " + (i + 1)));
+      bar.appendChild(el("span", "spacer"));
+      bar.appendChild(ctl("▲", "Move up", function(){ move(chips, i, -1); buildBlocks(); render(); }, i === 0));
+      bar.appendChild(ctl("▼", "Move down", function(){ move(chips, i, 1); buildBlocks(); render(); }, i === chips.length - 1));
+      var rm = ctl("Remove", "Remove this chip", function(){ chips.splice(i, 1); buildBlocks(); render(); }); rm.classList.add("danger"); bar.appendChild(rm);
+      it.appendChild(bar);
+      var pair = el("div", "pair");
+      [["de", "German"], ["en", "English (optional)"]].forEach(function(p){
+        var lab = el("label", "f"), span = el("span", "lab"); span.appendChild(el("span", "lang", p[0].toUpperCase())); span.appendChild(el("b", "", p[1])); lab.appendChild(span);
+        var inp = document.createElement("input"); inp.type = "text"; inp.value = c[p[0]]; inp.dataset.key = "chip" + (i + 1) + "_" + p[0];
+        inp.addEventListener("input", function(){ c[p[0]] = inp.value; schedule(); });
+        lab.appendChild(inp); pair.appendChild(lab);
+      });
+      it.appendChild(pair); list.appendChild(it);
+    });
+    var add = el("button", "ctl", "+ Add chip"); add.type = "button"; add.style.marginTop = "10px";
+    add.addEventListener("click", function(){ chips.push({ de: "", en: "" }); buildBlocks(); render(); var last = blocksForm.querySelector('[data-key="chip' + chips.length + '_de"]'); if (last) last.focus(); });
+    fs.appendChild(add);
+    if (!chips.length) fs.appendChild(el("p", "hint", "No chips: the row is left out of the page."));
+  }
+  function buildButtons(fs){
+    btnOrder.forEach(function(id, i){
+      var def = BUTTONS.filter(function(b){ return b[0] === id; })[0] || [id, id];
+      var it = el("div", "item" + (btnHidden[id] ? " off" : "")), bar = el("div", "bar");
+      bar.appendChild(el("span", "what", def[1] + (btnHidden[id] ? " (hidden)" : "")));
+      bar.appendChild(el("span", "spacer"));
+      bar.appendChild(ctl("▲", "Move up", function(){ move(btnOrder, i, -1); buildBlocks(); render(); }, i === 0));
+      bar.appendChild(ctl("▼", "Move down", function(){ move(btnOrder, i, 1); buildBlocks(); render(); }, i === btnOrder.length - 1));
+      bar.appendChild(ctl(btnHidden[id] ? "Show" : "Hide", "Hide or show this button", function(){ btnHidden[id] = !btnHidden[id]; buildBlocks(); render(); }));
+      it.appendChild(bar);
+      var pair = el("div", "pair"); addField(pair, def[2], def[1], "de"); addField(pair, def[3], def[1], "en"); it.appendChild(pair);
+      fs.appendChild(it);
+    });
+  }
+  function buildOther(){
+    form.innerHTML = "";
+    GROUPS.forEach(function(g){
+      var fs = el("fieldset"), lg = el("legend", "", g.title); fs.appendChild(lg);
+      g.fields.forEach(function(f){ addField(fs, f[0], f[1], f[2]); });
+      form.appendChild(fs);
+    });
+  }
+  function build(){ buildBlocks(); buildOther(); render(); }
+
+  /* ---- Preview: the page itself with the forward disabled, links neutralised, a phone or
+     computer identity, and (optionally) the dark colours forced on. ---- */
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(render, 150); }
+  var dirty = false;
+  function setDirty(d){
+    dirty = d;
+    var b = document.getElementById("dirty");
+    b.className = "dirty " + (d ? "on" : "clean");
+    b.innerHTML = d ? 'Unsaved changes <small>· not yet published: press “Publish to GitHub” (or “Download”) before closing, or “Reload” to discard</small>'
+                    : 'No unsaved changes <small>· everything matches the loaded page, you can close this tab</small>';
+    document.title = (d ? "● " : "") + "Page editor · Gemälde und Entscheidungen";
+  }
+  window.addEventListener("beforeunload", function(e){ if (dirty) { e.preventDefault(); e.returnValue = ""; return ""; } });
+  function render(){
+    var html = apply(source);
+    setDirty(!!source && html !== source);
+    html = html.replace("window.location.replace(link);", "/* preview: no forward */");
+    if (dark) html = html.replace("@media (prefers-color-scheme: dark){", "@media all{");
+    var inject = '<script>(function(){' +
+      'try{Object.defineProperty(Navigator.prototype,"userAgent",{get:function(){return "' + (view === "phone" ? "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Preview" : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Preview") + '"}});}catch(e){}' +
+      'try{Object.defineProperty(Navigator.prototype,"userAgentData",{get:function(){return undefined}});}catch(e){}' +
+      (view === "phone" ? 'navigator.share=function(){return Promise.resolve()};' : '') +
+      'document.addEventListener("click",function(e){if(e.target.closest("a"))e.preventDefault();},true);' +
+      '})();<\/script>';
+    html = html.replace("<head>", "<head>" + inject);
+    var fr = document.getElementById("preview"); fr.srcdoc = html;
+    fr.className = view === "phone" ? "phone" : "";
+    document.getElementById("download").disabled = !source;
+    document.getElementById("publish").disabled = !source;
+  }
+
+  /* ---- Load, download, publish ---- */
+  function b64enc(s){ var b = new TextEncoder().encode(s), bin = ""; for (var i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]); return btoa(bin); }
+  function b64dec(s){ var bin = atob(s.replace(/\s/g, "")), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
+  function token(){ return tokenInput.value.trim(); }
+  function headers(){ var h = { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }; if (token()) h["Authorization"] = "Bearer " + token(); return h; }
+
+  function load(){
+    say("Loading the current page…");
+    if (!token()) {
+      // No token: read the published copy from this site (it can lag a minute or two behind
+      // a fresh publish). Publishing always fetches the newest file from GitHub first.
+      return fetch("index.html?t=" + Date.now(), { cache: "no-store" })
+        .then(function(r){ if (!r.ok) throw new Error("the site answered " + r.status); return r.text(); })
+        .then(function(t){ source = t; parse(source); build(); say("Loaded the published page. Edit away; the preview updates as you go.", "ok"); })
+        .catch(function(e){ say("Could not load the page: " + e.message, "err"); });
+    }
+    return fetch(API + "?ref=" + BRANCH + "&t=" + Date.now(), { headers: headers(), cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("GitHub answered " + r.status); return r.json(); })
+      .then(function(j){ source = b64dec(j.content); parse(source); build(); say("Loaded the current file from GitHub. Edit away; the preview updates as you go.", "ok"); })
+      .catch(function(e){ say("Could not load from GitHub (" + e.message + "). Check the token, or clear it to load the published copy instead.", "err"); });
+  }
+  function download(){
+    var blob = new Blob([apply(source)], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = FILE; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    say("Downloaded index.html. To publish by hand: on GitHub open the repo, “Add file → Upload files”, drop it in, commit to main.", "ok");
+  }
+  function publish(){
+    if (!token()) { document.getElementById("tokbox").open = true; tokenInput.focus(); say("Paste a GitHub token first (see the box above), or download the file instead.", "err"); return; }
+    var btn = document.getElementById("publish"); btn.disabled = true; say("Publishing… fetching the latest version first.");
+    fetch(API + "?ref=" + BRANCH + "&t=" + Date.now(), { headers: headers(), cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("could not read the current file (GitHub answered " + r.status + ")"); return r.json(); })
+      .then(function(j){
+        var latest = b64dec(j.content), out = apply(latest);
+        if (out === latest) { throw new Error("nothing to publish: the page is the same as on GitHub"); }
+        return fetch(API, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, headers()),
+          body: JSON.stringify({ message: "Update page via editor", content: b64enc(out), sha: j.sha, branch: BRANCH }) })
+          .then(function(r){ return r.json().then(function(b){ if (!r.ok) throw new Error((b && b.message) || ("GitHub answered " + r.status)); return b; }); })
+          .then(function(b){ source = out; parse(source); build(); say("Published (commit " + (b.commit && b.commit.sha || "").slice(0, 7) + "). The live page updates in one to two minutes.", "ok"); });
+      })
+      .catch(function(e){ say("Not published: " + e.message, "err"); })
+      .then(function(){ btn.disabled = false; });
+  }
+
+  document.getElementById("publish").addEventListener("click", publish);
+  document.getElementById("download").addEventListener("click", download);
+  document.getElementById("reload").addEventListener("click", load);
+  document.querySelectorAll("[data-view]").forEach(function(b){ b.addEventListener("click", function(){
+    view = b.dataset.view; document.querySelectorAll("[data-view]").forEach(function(x){ x.classList.toggle("on", x === b); }); render(); }); });
+  document.getElementById("dark").addEventListener("click", function(){ dark = !dark; this.classList.toggle("on", dark); render(); });
+
+  // Token: kept only for this tab if asked (sessionStorage is cleared when the tab closes).
+  try { var t = sessionStorage.getItem("gh_token"); if (t) { tokenInput.value = t; remember.checked = true; } } catch (e) {}
+  function saveToken(){ try { if (remember.checked) sessionStorage.setItem("gh_token", token()); else sessionStorage.removeItem("gh_token"); } catch (e) {} }
+  tokenInput.addEventListener("input", saveToken); remember.addEventListener("change", saveToken);
+
+  load();
+})();
+</script>
+</body>
+</html>

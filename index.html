@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F0E4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1411" media="(prefers-color-scheme: dark)">
+<title data-edit="tab_title">Gemälde und Entscheidungen · Paintings and decisions</title>
+<style>
+  /* No external files, cookies, storage, analytics or forms: the page only reads its
+     own address and builds the study link. The one font is served from this repo
+     (fonts/Lora-latin.woff2, SIL Open Font License, see fonts/OFL.txt). */
+  @font-face{
+    font-family:"Lora"; font-style:normal; font-weight:400 700; font-display:swap;
+    src:url("fonts/Lora-latin.woff2") format("woff2");
+  }
+  :root{
+    color-scheme:light dark;
+    --bg:#F6F0E4; --bg-glow:#FCF8F0; --card:#FFFCF6; --ink:#2A1F1B; --ink-2:#6B5A50;
+    --line:#E4D7C3; --soft:#F3E8D6;
+    --burg:#6E1F1A; --burg-ink:#FFFFFF; --burg-text:#6E1F1A; --burg-hover:#5B1915;
+    --gold:#B08A3E; --gold-text:#7A5C1C; --gold-soft:#E9DCBE;
+    --shadow:0 1px 2px rgba(110,31,26,.06), 0 10px 30px -14px rgba(110,31,26,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1B1411; --bg-glow:#241A15; --card:#261D19; --ink:#F3EADB; --ink-2:#C2B2A0;
+      --line:#3E302A; --soft:#2F2420;
+      --burg:#8A2A23; --burg-ink:#FFFFFF; --burg-text:#F1AEA5; --burg-hover:#9A3129;
+      --gold:#C9A45C; --gold-text:#DABB76; --gold-soft:#3D3122;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{background:var(--bg)}
+  body{
+    background:var(--bg);
+    background-image:radial-gradient(ellipse 120% 60% at 50% -10%, var(--bg-glow), var(--bg) 70%);
+    color:var(--ink); min-height:100vh;
+    font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased;
+    padding:22px 16px 40px; overflow-x:hidden;
+  }
+  main{max-width:460px; margin:0 auto}
+  /* On a wide screen the frame sits in the middle of the window. */
+  @media (min-width:700px) and (min-height:600px){
+    body{display:flex; align-items:center; justify-content:center; padding:32px 16px}
+    main{width:100%}
+  }
+
+  /* Gilded frame: a double rule in antique gold with a tiny diamond at each corner. */
+  .frame{
+    position:relative; background:var(--card); border:1px solid var(--gold); border-radius:6px;
+    box-shadow:inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--gold), var(--shadow);
+    padding:34px 22px 30px; text-align:center;
+  }
+  @media (max-width:359px){ .frame{padding:30px 16px 26px} }
+  .frame::before,.frame::after,.corners::before,.corners::after{
+    content:""; position:absolute; width:9px; height:9px; background:var(--gold);
+    transform:rotate(45deg); border:2px solid var(--card);
+  }
+  .frame::before{top:-5px; left:-5px}
+  .frame::after{top:-5px; right:-5px}
+  .corners::before{bottom:-5px; left:-5px}
+  .corners::after{bottom:-5px; right:-5px}
+
+  /* Emblem: a monogram in a double gold ring. */
+  .emblem{width:84px; height:84px; margin:0 auto 16px; display:block}
+  .emblem .ring{fill:none; stroke:var(--gold); stroke-width:1.6}
+  .emblem .ring-in{stroke-width:1}
+  .emblem .disc{fill:var(--soft)}
+  .emblem text{font-family:"Lora", Georgia, "Times New Roman", serif; font-weight:600; fill:var(--burg-text)}
+  .emblem .dot{fill:var(--gold)}
+
+  h1{
+    font-family:"Lora", Georgia, "Times New Roman", serif; font-weight:600; letter-spacing:-.01em;
+    font-size:30px; line-height:1.15; margin:0 0 4px; color:var(--burg-text); text-wrap:balance;
+  }
+  .sub{
+    font-family:"Lora", Georgia, "Times New Roman", serif; font-style:italic;
+    color:var(--ink-2); margin:0 0 14px; font-size:18px; line-height:1.3;
+  }
+  .tagline{margin:0 0 14px; font-size:15px; line-height:1.45; color:var(--gold-text); letter-spacing:.02em}
+  .tagline .en{display:block; color:var(--ink-2); font-size:14px}
+
+  .chips{list-style:none; margin:0 0 18px; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:6px}
+  .chips li{
+    font-size:13px; line-height:1.3; padding:6px 11px; border-radius:999px;
+    border:1px solid var(--line); background:var(--soft); color:var(--ink-2); white-space:nowrap;
+  }
+  .chips li b{font-weight:600; color:var(--ink)}
+
+  /* Gold hairline with a diamond in the middle. */
+  .rule{display:flex; align-items:center; gap:10px; margin:0 0 18px; color:var(--gold)}
+  .rule::before,.rule::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold)); }
+  .rule::after{background:linear-gradient(90deg, var(--gold), transparent)}
+  .rule i{width:7px; height:7px; background:var(--gold); transform:rotate(45deg)}
+
+  .card{
+    background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:0 0 18px;
+    text-align:left; font-size:16px; line-height:1.5;
+  }
+  .card p{margin:0 0 6px}
+  .card p.en{color:var(--ink-2); margin:0; font-size:15px}
+
+  /* Large stacked pill buttons. */
+  .btns{display:flex; flex-direction:column; gap:12px; margin:0 0 14px}
+  .btn{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:60px; padding:10px 20px;
+    border-radius:999px; border:1.5px solid var(--burg-text); font:inherit; font-weight:650; font-size:17px; line-height:1.25;
+    text-decoration:none; text-align:center; cursor:pointer; background:var(--card); color:var(--burg-text);
+    box-shadow:0 1px 0 var(--gold-soft); transition:transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:hover{box-shadow:0 0 0 3px var(--gold-soft)}
+  .btn:active{transform:translateY(1px); box-shadow:none}
+  .btn.primary{background:var(--burg); color:var(--burg-ink); border-color:var(--burg)}
+  .btn.primary:hover{background:var(--burg-hover)}
+  .btn small{display:block; font-weight:400; font-size:13px; line-height:1.3; margin-top:2px; opacity:.85}
+  .btn span{display:block}
+  .btn:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+
+  .status{font-size:14px; color:var(--gold-text); font-weight:600; min-height:1.4em; margin:-4px 0 8px}
+  .link{
+    font:13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break:break-all; text-align:left;
+    background:var(--soft); border:1px dashed var(--gold); border-radius:10px; padding:10px 12px; margin:0 0 14px; color:var(--ink);
+  }
+  .anyway{font-size:13px; line-height:1.45; color:var(--ink-2); margin:18px 0 0}
+  .anyway a{color:var(--ink-2); text-decoration-color:var(--gold); text-underline-offset:3px}
+  .anyway a:hover{color:var(--burg-text)}
+
+  /* The brief screen a computer sees before it forwards. */
+  #desk h1{font-size:24px; margin-bottom:18px}
+  #desk .opening{margin:0 0 8px; font-size:17px}
+  #desk .opening .en{color:var(--ink-2)}
+  #desk .fallback{margin:0; font-size:14px; color:var(--ink-2)}
+  #desk a{color:var(--burg-text); text-decoration-color:var(--gold); text-underline-offset:3px}
+  .spinner{
+    width:28px; height:28px; margin:4px auto 14px; border-radius:50%;
+    border:2px solid var(--gold-soft); border-top-color:var(--gold); animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ .spinner{animation:none; border-top-color:var(--gold-soft)} .btn{transition:none} }
+
+  noscript p{margin:0; font-size:15px; line-height:1.5}
+  noscript a{color:var(--burg-text); word-break:break-all}
+  [hidden],.is-hidden{display:none !important}
+</style>
+</head>
+<body>
+<main class="frame">
+  <div class="corners"></div>
+
+  <!-- Shown on a computer for the moment before it forwards, or if forwarding is blocked. -->
+  <section id="desk" hidden>
+    <svg class="emblem" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+      <circle class="disc" cx="42" cy="42" r="40"/>
+      <circle class="ring" cx="42" cy="42" r="40"/>
+      <circle class="ring ring-in" cx="42" cy="42" r="35"/>
+      <text x="42" y="51" text-anchor="middle" font-size="27">P<tspan class="dot" dx="1" dy="-8" font-size="11">◆</tspan><tspan dx="1" dy="8">D</tspan></text>
+    </svg>
+    <h1 data-edit="desk_title">Gemälde und Entscheidungen · Paintings and decisions</h1>
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="opening"><span data-edit="desk_opening_de">Studie wird geöffnet…</span> <span class="en" data-edit="desk_opening_en">· Opening the study…</span></p>
+    <p class="fallback"><a id="desk-link" href="#" data-edit="desk_fallback">Falls nichts passiert, klicken Sie hier. · If nothing happens, click here.</a></p>
+  </section>
+
+  <!-- Shown on a phone or tablet. -->
+  <section id="phone" hidden>
+    <svg class="emblem" data-block="emblem" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+      <circle class="disc" cx="42" cy="42" r="40"/>
+      <circle class="ring" cx="42" cy="42" r="40"/>
+      <circle class="ring ring-in" cx="42" cy="42" r="35"/>
+      <text x="42" y="51" text-anchor="middle" font-size="27">P<tspan class="dot" dx="1" dy="-8" font-size="11">◆</tspan><tspan dx="1" dy="8">D</tspan></text>
+    </svg>
+    <h1 data-block="title" data-edit="title">Gemälde und Entscheidungen</h1>
+    <p class="sub" data-block="subtitle" data-edit="subtitle">Paintings and decisions</p>
+    <p class="tagline" data-block="tagline"><span data-edit="tagline_de">Teilnehmende gesucht</span> <span class="en" data-edit="tagline_en">Participants wanted</span></p>
+
+    <ul class="chips" data-block="chips" aria-label="Details">
+      <li><b data-edit="chip1_de">~40 Min.</b></li>
+      <li><b data-edit="chip2_de">auf Englisch</b> · <span data-edit="chip2_en">in English</span></li>
+      <li><b data-edit="chip3_de">anonym</b> · <span data-edit="chip3_en">anonymous</span></li>
+    </ul>
+
+    <div class="rule" data-block="rule" aria-hidden="true"><i></i></div>
+
+    <div class="card" data-block="card">
+      <p><strong data-edit="card_de_bold">Diese Studie funktioniert nur am Computer.</strong> <span data-edit="card_de">Schicken Sie sich den Link und öffnen Sie ihn später an einem Computer.</span></p>
+      <p class="en" data-edit="card_en">This study only works on a computer: send yourself the link and open it later.</p>
+    </div>
+
+    <div class="btns" data-block="btns">
+      <button type="button" class="btn primary" id="b-share" hidden><span data-edit="share_de">Teilen…</span><small data-edit="share_en">Share…</small></button>
+      <a class="btn" id="b-mail" href="#"><span data-edit="mail_de">Per E-Mail senden</span><small data-edit="mail_en">Send by e-mail</small></a>
+      <a class="btn" id="b-wa" href="#" rel="noopener noreferrer"><span data-edit="wa_de">Per WhatsApp senden</span><small data-edit="wa_en">Send via WhatsApp</small></a>
+      <button type="button" class="btn" id="b-copy"><span data-edit="copy_de">Link kopieren</span><small data-edit="copy_en">Copy link</small></button>
+    </div>
+    <section class="linkbox" data-block="linkbox">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="link" id="linktext"></div>
+    </section>
+
+    <p class="anyway" data-block="anyway"><a id="b-anyway" href="#" data-edit="anyway">Trotzdem auf diesem Gerät fortfahren · Continue on this device anyway</a></p>
+  </section>
+
+  <noscript>
+    <p><span data-edit="noscript">Bitte an einem Computer öffnen · Open on a computer:</span><br>
+    <a href="https://run.pavlovia.org/PhelpsO/Felipe_Experiment_Release">https://run.pavlovia.org/PhelpsO/Felipe_Experiment_Release</a></p>
+  </noscript>
+</main>
+<script>
+(function(){
+  "use strict";
+  var STUDY = "https://run.pavlovia.org/PhelpsO/Felipe_Experiment_Release";
+
+  /* The tag comes only from this page's own address (?src=…). Anything that is not
+     1–32 lower-case letters, digits or underscores is dropped, and the link has no tag. */
+  var tag = "";
+  try {
+    var raw = new URLSearchParams(window.location.search).get("src") || "";
+    if (/^[a-z0-9_]{1,32}$/.test(raw)) tag = raw;
+  } catch (e) { tag = ""; }
+  var link = tag ? STUDY + "?src=" + tag : STUDY;
+
+  function isHandheld(){
+    var ua = navigator.userAgent || "";
+    try { if (navigator.userAgentData && navigator.userAgentData.mobile) return true; } catch (e) {}
+    if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|BlackBerry|Opera Mini|IEMobile/i.test(ua)) return true;
+    /* iPadOS presents itself as a Mac: a "Mac" with a touch screen is an iPad. */
+    if (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1) return true;
+    /* No mouse or trackpad at all, only touch. */
+    try {
+      if (window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  if (!isHandheld()) {
+    document.getElementById("desk").hidden = false;
+    document.getElementById("desk-link").href = link;
+    window.location.replace(link);
+    return;
+  }
+
+  document.getElementById("phone").hidden = false;
+  document.getElementById("linktext").textContent = link;
+  document.getElementById("b-anyway").href = link;
+
+  var subject = "TUM-Studie: am Computer öffnen · TUM study: open on a computer";
+  var body = "Am Computer öffnen (ca. 40 Minuten, auf Englisch) · Open on a computer (about 40 minutes, in English):\n" + link;
+  document.getElementById("b-mail").href = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  document.getElementById("b-wa").href = "https://wa.me/?text=" + encodeURIComponent(body);
+
+  var status = document.getElementById("status");
+  function say(t){ status.textContent = t; if (t) setTimeout(function(){ status.textContent = ""; }, 2500); }
+
+  var shareBtn = document.getElementById("b-share");
+  if (navigator.share) {
+    shareBtn.hidden = false;
+    shareBtn.addEventListener("click", function(){
+      navigator.share({ title: "Gemälde und Entscheidungen · Paintings and decisions", text: body.split("\n")[0], url: link })
+        .catch(function(){ /* closed or not allowed: nothing to do */ });
+    });
+  }
+
+  function selectLink(){
+    try {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById("linktext"));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+  }
+  document.getElementById("b-copy").addEventListener("click", function(){
+    function fallback(){ selectLink(); say("Link markiert: bitte kopieren · Link selected: copy it"); }
+    try {
+      navigator.clipboard.writeText(link).then(function(){ say("Link kopiert · Link copied"); }, fallback);
+    } catch (e) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
