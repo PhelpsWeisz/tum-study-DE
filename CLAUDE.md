@@ -74,7 +74,7 @@ If a behaviour fix is ever needed, make it in both repositories so the two pages
 
 - **Colours:** deep burgundy `#6E1F1A` and antique gold `#B08A3E` on warm off-white `#F6F0E4`. The full set of tokens, including the dark-mode variant, is in the `:root` block of `index.html`.
 - **Type:** Lora (serif) for titles. The system sans-serif font for body text.
-- **Motif:** a gilded double-rule frame with small gold diamonds at the corners. Unlike the Portuguese page, this page has no "P◆D" monogram; the owner dropped it.
+- **Motif:** a gilded double-rule frame with small gold diamonds at the corners. There is no monogram: an earlier "P◆D" monogram was dropped by the owner on both pages.
 - **Not allowed:** painting images, the TUM logo or any other institutional logo.
 - **Accessibility:** WCAG AA contrast in light and dark mode, tap targets of at least 48 px, no horizontal scroll at 320 px.
 - **Languages:** German first, English second and visually quieter.
