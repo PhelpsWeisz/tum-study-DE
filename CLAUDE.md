@@ -25,7 +25,7 @@ The study only works on a computer, so the page behaves differently by device:
 
 ## Study facts (use these exact facts in any new material)
 
-- About 40 minutes, on a computer, in English, anonymous, unpaid.
+- About 30 minutes, on a computer, in English, anonymous, unpaid.
 - Study link: `https://run.pavlovia.org/PhelpsO/Felipe_Experiment_Release`, with `?src=<tag>` appended when there is a valid tag. The same study as the Portuguese page; only the tags differ.
 - Title: "Gemälde und Entscheidungen" / "Paintings and decisions". Subtitle: "Teilnehmende gesucht" / "Participants wanted".
 
